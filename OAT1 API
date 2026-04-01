@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>UNEX Cursos | CRUD com Cards • Modal • Design Alternativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(125deg, #e0f2fe 0%, #b3e5fc 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Container principal */
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header com stats */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(12px);
+            padding: 1.2rem 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+        .logo-area h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .logo-area p {
+            color: #2c6979;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .stats {
+            display: flex;
+            gap: 1rem;
+            background: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 3rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .stats span {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1b7a6e;
+        }
+        .stats label {
+            font-size: 0.8rem;
+            color: #4a6272;
+        }
+        .add-btn {
+            background: #1b7a6e;
+            border: none;
+            padding: 0.7rem 1.6rem;
+            border-radius: 3rem;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(27,122,110,0.3);
+        }
+        .add-btn:hover {
+            background: #0e5e54;
+            transform: translateY(-2px);
+        }
+
+        /* Grid de cards */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1rem;
+        }
+        .course-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.2rem 1.2rem 1.2rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .course-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 30px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.7rem;
+        }
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0b3b4f;
+            letter-spacing: -0.3px;
+        }
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .card-actions button {
+            background: transparent;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.3rem 0.5rem;
+            border-radius: 2rem;
+            transition: 0.1s;
+        }
+        .edit-card-btn {
+            color: #2c7da0;
+        }
+        .edit-card-btn:hover {
+            background: #e1f0f8;
+        }
+        .delete-card-btn {
+            color: #d9534f;
+        }
+        .delete-card-btn:hover {
+            background: #ffe6e6;
+        }
+        .card-desc {
+            color: #4a6272;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin: 0.6rem 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            border-top: 1px solid #eef2f5;
+            padding-top: 0.8rem;
+            font-size: 0.75rem;
+        }
+        .badge-level {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+        .hours {
+            font-weight: 600;
+            color: #1b7a6e;
+        }
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem;
+            background: rgba(255,255,255,0.6);
+            border-radius: 2rem;
+            color: #6c8b9b;
+            font-weight: 500;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-container {
+            background: white;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 2rem;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.2);
+            transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+        .active .modal-container {
+            transform: scale(1);
+        }
+        .modal-container h2 {
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+            color: #0b3b4f;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.4rem;
+            color: #2c5a6e;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #1b7a6e;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.8rem;
+        }
+        .modal-buttons button {
+            padding: 0.6rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-save {
+            background: #1b7a6e;
+            color: white;
+        }
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #2d4a5c;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1e293b;
+            color: white;
+            padding: 0.8rem 1.6rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 1100;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.75rem;
+            color: #5e7e92;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .header { flex-direction: column; align-items: stretch; text-align: center; }
+            .add-btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div class="header">
+        <div class="logo-area">
+            <h1> UNEX </h1>
+            <p>Você em Evolução</p>
+        </div>
+        <div class="stats">
+            <div><span id="totalCount">0</span> <label>cursos</label></div>
+        </div>
+        <button class="add-btn" id="openCreateBtn">➕ Novo Curso</button>
+    </div>
+
+    <div id="coursesContainer" class="courses-grid">
+        <!-- Cards serão injetados aqui -->
+        <div class="empty-state">✨ Carregando catálogo de cursos...</div>
+    </div>
+    <footer>✅ Backend: funções CRUD (Create, Read, Update, Delete) com Array e localStorage</footer>
+</div>
+
+<!-- Modal -->
+<div id="modalOverlay" class="modal-overlay">
+    <div class="modal-container">
+        <h2 id="modalTitle">➕ Adicionar Curso</h2>
+        <form id="courseFormModal">
+            <div class="form-group">
+                <label>📌 Nome do curso *</label>
+                <input type="text" id="modalNome" placeholder="Ex: Medicina, Direito..." required>
+            </div>
+            <div class="form-group">
+                <label>📖 Descrição</label>
+                <textarea id="modalDescricao" rows="3" placeholder="Descrição resumida..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>⏱️ Carga horária (horas)</label>
+                <input type="number" id="modalCarga" placeholder="ex: 3600" value="3000">
+            </div>
+            <div class="form-group">
+                <label>🎓 Nível</label>
+                <select id="modalNivel">
+                    <option value="Tecnólogo">Tecnólogo</option>
+                    <option value="Bacharelado" selected>Bacharelado</option>
+                    <option value="Licenciatura">Licenciatura</option>
+                    <option value="Pós-graduação">Pós-graduação</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" id="modalCancelBtn" class="btn-cancel">Cancelar</button>
+                <button type="submit" id="modalSaveBtn" class="btn-save">Salvar Curso</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="toastMessage" class="toast"></div>
+
+<script>
+    // ************************************************************
+    // BACK-END (mesma lógica com array) - CRUD reutilizável
+    // ************************************************************
+    const CourseAPI = (function() {
+        let courses = JSON.parse(localStorage.getItem('courses_v2')) || [];
+
+        function saveToStorage() {
+            localStorage.setItem('courses_v2', JSON.stringify(courses));
+        }
+
+        function generateId() {
+            if (courses.length === 0) return 1;
+            return Math.max(...courses.map(c => c.id)) + 1;
+        }
+
+        function create(courseData) {
+            if (!courseData.nome || courseData.nome.trim() === "") throw new Error("Nome obrigatório");
+            const newCourse = {
+                id: generateId(),
+                nome: courseData.nome.trim(),
+                descricao: courseData.descricao ? courseData.descricao.trim() : "",
+                cargaHoraria: Number(courseData.cargaHoraria) || 0,
+                nivel: courseData.nivel || "Bacharelado"
+            };
+            courses.push(newCourse);
+            saveToStorage();
+            return newCourse;
+        }
+
+        function readAll() {
+            return [...courses];
+        }
+
+        function update(id, updatedData) {
+            const index = courses.findIndex(c => c.id === id);
+            if (index === -1) throw new Error("Curso não encontrado");
+            const curr = courses[index];
+            const updated = {
+                id: curr.id,
+                nome: updatedData.nome !== undefined ? updatedData.nome.trim() : curr.nome,
+                descricao: updatedData.descricao !== undefined ? updatedData.descricao.trim() : curr.descricao,
+                cargaHoraria: updatedData.cargaHoraria !== undefined ? Number(updatedData.cargaHoraria) : curr.cargaHoraria,
+                nivel: updatedData.nivel || curr.nivel
+            };
+            if (!updated.nome) throw new Error("Nome não pode ser vazio");
+            courses[index] = updated;
+            saveToStorage();
+            return updated;
+        }
+
+        function deleteById(id) {
+            const index = courses.findIndex(c => c.id === id);
+            if (index === -1) throw new Error("Curso não existe");
+            const deleted = courses.splice(index, 1)[0];
+            saveToStorage();
+            return deleted;
+        }
+
+        // Carrega os cursos conforme a lista solicitada (Saúde, Gestão, Tecnologia, Direito, Educação Física)
+        function loadInitialCourses() {
+            if (courses.length > 0) return;
+            const lista = [
+                // SAÚDE
+                { nome: "Medicina", descricao: "Curso com metodologias ativas e foco em práticas desde o início.", cargaHoraria: 7200, nivel: "Bacharelado" },
+                { nome: "Biomedicina", descricao: "Focado em análises e pesquisas clínicas.", cargaHoraria: 3200, nivel: "Bacharelado" },
+                { nome: "Enfermagem", descricao: "Formação voltada para o cuidado e gestão em saúde.", cargaHoraria: 4000, nivel: "Bacharelado" },
+                { nome: "Farmácia", descricao: "Atuação em medicamentos, análises e cosméticos.", cargaHoraria: 4000, nivel: "Bacharelado" },
+                { nome: "Fisioterapia", descricao: "Foco em reabilitação e prevenção.", cargaHoraria: 3200, nivel: "Bacharelado" },
+                { nome: "Medicina Veterinária", descricao: "Cuidado e saúde animal.", cargaHoraria: 4000, nivel: "Bacharelado" },
+                { nome: "Nutrição", descricao: "Focado em segurança alimentar e dietética.", cargaHoraria: 3200, nivel: "Bacharelado" },
+                { nome: "Odontologia", descricao: "Saúde bucal e estética.", cargaHoraria: 4000, nivel: "Bacharelado" },
+                { nome: "Psicologia", descricao: "Estudo do comportamento e processos mentais.", cargaHoraria: 4000, nivel: "Bacharelado" },
+                // GESTÃO
+                { nome: "Administração", descricao: "Gestão de empresas e processos.", cargaHoraria: 3200, nivel: "Bacharelado" },
+                { nome: "Ciências Contábeis", descricao: "Focado em gestão financeira e tributária.", cargaHoraria: 3000, nivel: "Bacharelado" },
+                // TECNOLOGIA
+                { nome: "Engenharia Civil", descricao: "Foco em infraestrutura e construção.", cargaHoraria: 4000, nivel: "Bacharelado" },
+                { nome: "Sistemas de Informação", descricao: "Desenvolvimento de tecnologia e gestão de dados.", cargaHoraria: 3200, nivel: "Bacharelado" },
+                // OUTRAS
+                { nome: "Direito", descricao: "Formação jurídica e preparação para exames da OAB.", cargaHoraria: 4000, nivel: "Bacharelado" },
+                { nome: "Educação Física", descricao: "Focado em promoção da saúde e esportes.", cargaHoraria: 3200, nivel: "Bacharelado" }
+            ];
+            for (let item of lista) create(item);
+        }
+
+        return { create, readAll, update, delete: deleteById, loadInitialCourses };
+    })();
+
+    // ************************************************************
+    // FRONT-END: Renderização em Cards + Modal interativo
+    // ************************************************************
+    const container = document.getElementById('coursesContainer');
+    const totalSpan = document.getElementById('totalCount');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const formModal = document.getElementById('courseFormModal');
+    const nomeInput = document.getElementById('modalNome');
+    const descInput = document.getElementById('modalDescricao');
+    const cargaInput = document.getElementById('modalCarga');
+    const nivelSelect = document.getElementById('modalNivel');
+    const cancelModalBtn = document.getElementById('modalCancelBtn');
+    const openCreateBtn = document.getElementById('openCreateBtn');
+
+    let currentEditId = null;  // null = criação, number = edição
+
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toastMessage');
+        toast.textContent = msg;
+        toast.style.backgroundColor = isError ? '#c2412c' : '#1b7a6e';
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 2600);
+    }
+
+    function renderCards() {
+        const courses = CourseAPI.readAll();
+        totalSpan.innerText = courses.length;
+        if (courses.length === 0) {
+            container.innerHTML = `<div class="empty-state">📭 Nenhum curso cadastrado. Clique em "Novo Curso" para começar.</div>`;
+            return;
+        }
+        let html = '';
+        for (let curso of courses) {
+            const descPreview = curso.descricao.length > 90 ? curso.descricao.substring(0, 87) + '...' : curso.descricao;
+            html += `
+                <div class="course-card" data-id="${curso.id}">
+                    <div class="card-header">
+                        <div class="card-title">${escapeHtml(curso.nome)}</div>
+                        <div class="card-actions">
+                            <button class="edit-card-btn" data-id="${curso.id}" title="Editar">✏️</button>
+                            <button class="delete-card-btn" data-id="${curso.id}" title="Excluir">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="card-desc">${escapeHtml(descPreview || '—')}</div>
+                    <div class="card-meta">
+                        <span class="badge-level">${escapeHtml(curso.nivel)}</span>
+                        <span class="hours">⏱️ ${curso.cargaHoraria} h</span>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        // Atribuir eventos nos botões dinâmicos
+        document.querySelectorAll('.edit-card-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                openEditModal(id);
+            });
+        });
+        document.querySelectorAll('.delete-card-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                handleDeleteCourse(id);
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, (m) => {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function openCreateModal() {
+        currentEditId = null;
+        modalTitle.innerText = '➕ Adicionar Curso';
+        nomeInput.value = '';
+        descInput.value = '';
+        cargaInput.value = '3000';
+        nivelSelect.value = 'Bacharelado';
+        modalOverlay.classList.add('active');
+    }
+
+    function openEditModal(id) {
+        const courses = CourseAPI.readAll();
+        const course = courses.find(c => c.id === id);
+        if (!course) {
+            showToast('Curso não encontrado', true);
+            return;
+        }
+        currentEditId = id;
+        modalTitle.innerText = '✏️ Editar Curso';
+        nomeInput.value = course.nome;
+        descInput.value = course.descricao;
+        cargaInput.value = course.cargaHoraria;
+        nivelSelect.value = course.nivel;
+        modalOverlay.classList.add('active');
+    }
+
+    function closeModal() {
+        modalOverlay.classList.remove('active');
+        currentEditId = null;
+    }
+
+    function handleDeleteCourse(id) {
+        console.log('Tentando excluir curso com id:', id);
+        const course = CourseAPI.readAll().find(c => c.id === id);
+        console.log('Curso encontrado:', course);
+        if (!course) {
+            console.log('Curso não encontrado');
+            return;
+        }
+        if (confirm(`Tem certeza que deseja excluir o curso "${course.nome}"?`)) {
+            try {
+                console.log('Excluindo curso');
+                CourseAPI.delete(id);
+                renderCards();
+                showToast(`✅ "${course.nome}" removido com sucesso.`);
+                if (currentEditId === id) closeModal();
+            } catch (err) {
+                console.log('Erro ao excluir:', err);
+                showToast(err.message, true);
+            }
+        }
+    }
+
+    function handleSubmitModal(event) {
+        event.preventDefault();
+        const nome = nomeInput.value.trim();
+        if (!nome) {
+            showToast('Informe o nome do curso', true);
+            return;
+        }
+        const descricao = descInput.value.trim();
+        let carga = parseInt(cargaInput.value);
+        if (isNaN(carga) || carga <= 0) carga = 0;
+        const nivel = nivelSelect.value;
+        const courseData = { nome, descricao, cargaHoraria: carga, nivel };
+        try {
+            if (currentEditId !== null) {
+                // UPDATE
+                const updated = CourseAPI.update(currentEditId, courseData);
+                showToast(`✏️ Curso "${updated.nome}" atualizado!`);
+                closeModal();
+                renderCards();
+            } else {
+                // CREATE
+                const newCourse = CourseAPI.create(courseData);
+                showToast(`✅ Curso "${newCourse.nome}" criado com sucesso!`);
+                closeModal();
+                renderCards();
+            }
+        } catch (error) {
+            showToast(error.message, true);
+        }
+    }
+
+    // Inicializar com os cursos da UNEX e eventos
+    // CourseAPI.loadInitialCourses();  // Removido para começar vazio
+    renderCards();
+
+    // Eventos do modal
+    openCreateBtn.addEventListener('click', openCreateModal);
+    cancelModalBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+    });
+    formModal.addEventListener('submit', handleSubmitModal);
+
+    // Pequeno console para demonstrar backend funcional
+    console.log('🚀 CRUD com Array + front-end cards/modal carregado. Cursos disponíveis: Medicina, Biomedicina, Enfermagem, Farmácia, Fisioterapia, Medicina Veterinária, Nutrição, Odontologia, Psicologia, Administração, Ciências Contábeis, Engenharia Civil, Sistemas de Informação, Direito, Educação Física.');
+</script>
+</body>
+</html>
